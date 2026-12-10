@@ -235,8 +235,9 @@ int slmix_source_start(struct source_pc *src, struct mix *mix)
 		return err;
 	}
 
-	err = peerconnection_add_video_track(
-		src->pc, &config, baresip_vidcodecl(), SDP_SENDONLY);
+	err = peerconnection_add_video_track(src->pc, &config,
+					     baresip_vidcodecl(),
+					     baresip_vidfiltl(), SDP_SENDONLY);
 	if (err) {
 		warning("source: add_video failed (%m)\n", err);
 		return err;

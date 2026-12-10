@@ -211,8 +211,9 @@ int slmix_session_start(struct session *sess,
 		return err;
 	}
 
-	err = peerconnection_add_video_track(
-		sess->pc, config, baresip_vidcodecl(), SDP_SENDRECV);
+	err = peerconnection_add_video_track(sess->pc, config,
+					     baresip_vidcodecl(),
+					     baresip_vidfiltl(), SDP_SENDRECV);
 	if (err) {
 		warning("mix: add_video failed (%m)\n", err);
 		return err;
