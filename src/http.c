@@ -168,6 +168,7 @@ static void http_req_handler(struct http_conn *conn,
 			if (err == EAUTH) {
 				http_sreply(conn, 401, "Unauthorized",
 					    "text/html", "", 0, NULL);
+				mem_deref(sess);
 				return;
 			}
 			if (err)
