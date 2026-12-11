@@ -24,6 +24,11 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 		const struct http_hdr *location =
 			http_msg_hdr(msg, HTTP_HDR_LOCATION);
 
+		if (!location) {
+			err = EPROTO;
+			goto err;
+		}
+
 		if (++p->redirects > HTTP_MAX_REDIRECTS) {
 			err = E2BIG;
 			goto err;
