@@ -140,7 +140,10 @@ static void webfingerh(int err, const struct http_msg *msg, void *arg)
 		const char *rel	 = odict_string(oo, "rel");
 		if (str_casecmp(rel, "self") == 0) {
 			href = odict_string(oo, "href");
-			err  = 0;
+			if (str_ncmp("https://", href, 8) != 0)
+				err = EPROTO;
+			else
+				err  = 0;
 			break;
 		}
 	}
