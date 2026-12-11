@@ -508,14 +508,15 @@ void slmix_session_video_solo(struct user *user, bool enable)
 
 		if (sess->user == user && sess->user->video) {
 			sess->user->solo = true;
-			slmix_disp_enable(mix, sess->user->id, true);
-			slmix_session_user_updated(sess);
+			sess->user->pidx =
+				slmix_disp_enable(mix, sess->user->id, true);
 		}
 		else {
+			sess->user->solo = false;
 			sess->user->pidx = 0;
 			slmix_disp_enable(mix, sess->user->id, false);
-			slmix_session_user_updated(sess);
 		}
+		slmix_session_user_updated(sess);
 	}
 }
 
