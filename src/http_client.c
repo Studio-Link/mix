@@ -38,7 +38,7 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 		if (err)
 			goto err;
 
-		sl_httpc_req(p, SL_HTTP_GET, url, NULL);
+		err = sl_httpc_req(p, SL_HTTP_GET, url, NULL);
 		if (err)
 			goto err;
 
