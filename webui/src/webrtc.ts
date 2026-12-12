@@ -644,6 +644,11 @@ async function change_audio_now() {
     console.log('audio changed')
 }
 
+function video_resend() {
+    if (!Webrtc.video_muted.value)
+        Webrtc.video_mute(false, true)
+}
+
 async function change_video_now(): Promise<MediaStream | null> {
     const select = Webrtc.video_select.value
 
@@ -667,6 +672,8 @@ async function change_video_now(): Promise<MediaStream | null> {
         /* picker cancelled or unsupported - do not leave the UI on "Screen" */
         if (!screenstream)
             Webrtc.video_select.value = 'Disabled'
+        else
+            video_resend()
 
         return screenstream
     }
@@ -683,10 +690,15 @@ async function change_video_now(): Promise<MediaStream | null> {
     }
 
     Webrtc.videostream.value = videostream
-    if (!videostream)
+    if (!videostream) {
+        /* camera failed: fall back to the avatar, the old track is stopped */
+        if (!Webrtc.video_muted.value)
+            Webrtc.video_mute(true)
         return null
+    }
 
     Avdummy.stopDrawLoop()
+    video_resend()
 
     console.log('video changed', res)
     return videostream
