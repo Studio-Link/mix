@@ -24,6 +24,13 @@ let screen_request: Promise<MediaStream | null> | null = null
  * calls are serialized through this promise chain. */
 let video_queue: Promise<MediaStream | null> = Promise.resolve(null)
 
+/* Same for audio: with overlapping calls the first stream gets overwritten
+ * without being stopped, and the microphone stays on. */
+let audio_queue: Promise<void> = Promise.resolve()
+
+/* echo setting the current audiostream was requested with */
+let audio_echo = false
+
 const sleep = (delay: number) => new Promise((resolve) => setTimeout(resolve, delay))
 
 const MEDIA_RETRIES = 5
@@ -451,12 +458,29 @@ async function pc_setup() {
     pc_offer()
 }
 
+function queue_audio(job: () => Promise<void>): Promise<void> {
+    audio_queue = audio_queue.catch(() => { }).then(job)
+    return audio_queue
+}
+
+/* True if the running stream already matches the selected device and echo
+ * setting, e.g. when a watcher fires because we stored the actual device id */
+function audio_is_current(): boolean {
+    const track = audiostream?.getAudioTracks()[0]
+    if (track?.readyState !== 'live' || audio_echo !== Webrtc.echo.value)
+        return false
+
+    const id = track.getSettings().deviceId
+    return id !== undefined && id === Webrtc.audio_input_id.value
+}
+
 async function pc_media_audio() {
     audiostream = stop_stream(audiostream)
+    audio_echo = Webrtc.echo.value
 
     try {
         audiostream = await get_media(
-            audio_constraints(Webrtc.audio_input_id.value, Webrtc.echo.value),
+            audio_constraints(Webrtc.audio_input_id.value, audio_echo),
             'Microphone'
         )
     } catch (e) {
@@ -600,6 +624,26 @@ function resolve_device(
     return undefined
 }
 
+async function change_audio_now() {
+    if (audio_is_current())
+        return
+
+    await pc_media_audio()
+
+    const track = audiostream?.getAudioTracks()[0]
+    if (track) {
+        Webrtc.audio_input_id.value = track.getSettings().deviceId ?? Webrtc.audio_input_id.value
+        Webrtc.audio_input_label.value = track.label
+    }
+
+    Webrtc.audio_mute(Webrtc.audio_muted.value)
+
+    if (track && Webrtc.state.value >= WebrtcState.ReadySpeaking)
+        await pc_replace_tracks(track, null)
+
+    console.log('audio changed')
+}
+
 async function change_video_now(): Promise<MediaStream | null> {
     const select = Webrtc.video_select.value
 
@@ -706,7 +750,7 @@ export const Webrtc = {
         if (!media_supported())
             return
 
-        await pc_media_audio()
+        await queue_audio(pc_media_audio)
 
         /* do not prompt for the camera when the user is joining audio only */
         if (this.video_select.value !== 'Disabled')
@@ -758,21 +802,9 @@ export const Webrtc = {
         useEventListener(navigator.mediaDevices, 'devicechange', Webrtc.update_avdevices)
     },
 
+    /* Serialized, see audio_queue */
     async change_audio() {
-        await pc_media_audio()
-
-        const track = audiostream?.getAudioTracks()[0]
-        if (track) {
-            this.audio_input_id.value = track.getSettings().deviceId ?? this.audio_input_id.value
-            this.audio_input_label.value = track.label
-        }
-
-        this.audio_mute(this.audio_muted.value)
-
-        if (track && this.state.value >= WebrtcState.ReadySpeaking)
-            await pc_replace_tracks(track, null)
-
-        console.log('audio changed')
+        await queue_audio(change_audio_now)
     },
 
     async change_audio_out() {
