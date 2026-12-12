@@ -163,6 +163,8 @@ static void slmix_metrics(void *arg)
 	if (err)
 		goto out;
 
+	sl_httpc_https_only(http_conn, false);
+
 	sl_httpc_req(http_conn, SL_HTTP_POST, metric_url, mb);
 	mem_deref(http_conn);
 

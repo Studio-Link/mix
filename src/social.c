@@ -140,10 +140,7 @@ static void webfingerh(int err, const struct http_msg *msg, void *arg)
 		const char *rel	 = odict_string(oo, "rel");
 		if (str_casecmp(rel, "self") == 0) {
 			href = odict_string(oo, "href");
-			if (str_ncmp("https://", href, 8) != 0)
-				err = EPROTO;
-			else
-				err  = 0;
+			err  = 0;
 			break;
 		}
 	}
@@ -169,8 +166,10 @@ out:
 	mem_deref(o);
 	mem_deref(json);
 
-	if (err)
+	if (err) {
+		warning("social/webfingerh: failed %m\n", err);
 		mem_deref(social);
+	}
 }
 
 
@@ -237,8 +236,6 @@ int social_request(struct http_conn *conn, const struct http_msg *msg,
 		    "https://%r/.well-known/webfinger?resource=acct:%r@%r",
 		    &uri.host, &uri.user, &uri.host);
 
-	warning("webfinger -> '%s' %m\n", url, err);
-
 	err = sl_httpc_alloc(&social->slconn, webfingerh, NULL, social);
 	if (err)
 		goto out;
@@ -246,6 +243,7 @@ int social_request(struct http_conn *conn, const struct http_msg *msg,
 	err = sl_httpc_req(social->slconn, SL_HTTP_GET, url, NULL);
 
 out:
+	info("social/request: -> '%s' %m\n", url, err);
 	if (err)
 		mem_deref(social);
 

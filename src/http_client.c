@@ -38,6 +38,11 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 		if (err)
 			goto err;
 
+		if (slconn->https && str_ncmp("https://", url, 8) != 0) {
+			err = EPROTO;
+			goto err;
+		}
+
 		err = sl_httpc_req(slconn, SL_HTTP_GET, url, NULL);
 		if (err)
 			goto err;
@@ -70,6 +75,7 @@ int sl_httpc_alloc(struct sl_httpconn **slconn, http_resp_h *slresph,
 
 	p->arg	   = arg;
 	p->slresph = slresph;
+	p->https   = true;
 
 	err = http_reqconn_alloc(&p->conn, client, resph, datah, p);
 	if (err)
@@ -81,6 +87,15 @@ int sl_httpc_alloc(struct sl_httpconn **slconn, http_resp_h *slresph,
 }
 
 
+void sl_httpc_https_only(struct sl_httpconn *slconn, bool enable)
+{
+	if (!slconn)
+		return;
+
+	slconn->https = enable;
+}
+
+
 int sl_httpc_req(struct sl_httpconn *slconn, enum sl_httpc_met sl_met,
 		 const char *url, struct mbuf *body)
 {
@@ -89,6 +104,9 @@ int sl_httpc_req(struct sl_httpconn *slconn, enum sl_httpc_met sl_met,
 
 	if (!slconn || !url || !client)
 		return EINVAL;
+
+	if (slconn->https && str_ncmp("https://", url, 8) != 0)
+		return EPROTO;
 
 	switch (sl_met) {
 	case SL_HTTP_GET:

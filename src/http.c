@@ -718,6 +718,8 @@ static void http_req_handler(struct http_conn *conn,
 		if (err)
 			goto err;
 
+		sl_httpc_https_only(http_conn, false);
+
 		re_snprintf(metric_url, sizeof(metric_url),
 			    METRICS_URL "/instance/%s/user/%s", mix->room,
 			    sess->user->id);

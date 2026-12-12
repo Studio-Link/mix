@@ -252,6 +252,7 @@ struct sl_httpconn {
 	struct http_reqconn *conn;
 	http_resp_h *slresph;
 	int redirects;
+	bool https;
 	void *arg;
 };
 
@@ -261,6 +262,7 @@ int sl_httpc_alloc(struct sl_httpconn **conn, http_resp_h *resph,
 		   http_data_h *datah, void *arg);
 int sl_httpc_req(struct sl_httpconn *conn, enum sl_httpc_met sl_met,
 		 const char *url, struct mbuf *body);
+void sl_httpc_https_only(struct sl_httpconn *slconn, bool enable);
 
 
 /******************************************************************************
