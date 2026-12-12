@@ -17,7 +17,7 @@ static void destroy(void *arg)
 
 static void resph(int err, const struct http_msg *msg, void *arg)
 {
-	struct sl_httpconn *p = arg;
+	struct sl_httpconn *slconn = arg;
 	char *url	      = NULL;
 
 	if (!err && msg && msg->scode >= 301 && msg->scode <= 308) {
@@ -29,8 +29,8 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 			goto err;
 		}
 
-		if (++p->redirects > HTTP_MAX_REDIRECTS) {
-			err = E2BIG;
+		if (++slconn->redirects > HTTP_MAX_REDIRECTS) {
+			err = EMLINK;
 			goto err;
 		}
 
@@ -38,7 +38,7 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 		if (err)
 			goto err;
 
-		err = sl_httpc_req(p, SL_HTTP_GET, url, NULL);
+		err = sl_httpc_req(slconn, SL_HTTP_GET, url, NULL);
 		if (err)
 			goto err;
 
@@ -46,11 +46,11 @@ static void resph(int err, const struct http_msg *msg, void *arg)
 	}
 
 err:
-	if (p->slresph)
-		p->slresph(err, msg, p->arg);
+	if (slconn->slresph)
+		slconn->slresph(err, msg, slconn->arg);
 
 out:
-	mem_deref(p);
+	mem_deref(slconn);
 	mem_deref(url);
 }
 
@@ -120,9 +120,14 @@ int sl_httpc_req(struct sl_httpconn *slconn, enum sl_httpc_met sl_met,
 			return err;
 	}
 
-	mem_ref(slconn);
 	pl_set_str(&uri, url);
-	return http_reqconn_send(slconn->conn, &uri);
+
+	err = http_reqconn_send(slconn->conn, &uri);
+	if (err)
+		return err;
+
+	mem_ref(slconn);
+	return 0;
 }
 
 
