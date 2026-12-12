@@ -45,7 +45,7 @@
                     <fieldset aria-label="Server size">
                         <div class="space-y-4">
                             <!-- Active: "border-indigo-600 ring-2 ring-indigo-600", Not Active: "border-gray-300" -->
-                            <label aria-label="Mastodon" @click=""
+                            <label aria-label="Mastodon"
                                 class="relative  cursor-pointer rounded-lg border bg-white px-2 py-4 shadow-xs focus:outline-hidden flex">
                                 <input type="radio" name="server-size" value="Mastodon" class="sr-only">
                                 <span class="mr-2 flex text-sm sm:mt-0 sm:ml-4 sm:flex-col sm:text-right">
@@ -114,11 +114,11 @@ enum State {
     Loading,
     Ready
 }
-let state = ref(State.Empty)
-let profile = ref("")
-let avatar = ref("/avatars/default.png")
-let name = ref("...")
-let summary = ref("...")
+const state = ref(State.Empty)
+const profile = ref("")
+const avatar = ref("/avatars/default.png")
+const name = ref("...")
+const summary = ref("...")
 
 watchDebounced(profile, async () => {
     if (!profile.value) {
@@ -127,7 +127,7 @@ watchDebounced(profile, async () => {
     }
 
     state.value = State.Loading
-    let json = await api.social(profile.value)
+    const json = await api.social(profile.value)
 
     if (json.status === 404) {
         state.value = State.NotFound

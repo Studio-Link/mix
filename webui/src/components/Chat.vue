@@ -145,6 +145,8 @@ const md = markdownit({
   typographer: true,
   breaks: true,
 })
+/* off by default since markdown-it 15: link bare domains like example.com */
+md.linkify.set({ fuzzyLink: true })
 
 function imgError(e: any) {
     e.target.parentNode.children[0].srcset = e.target.src

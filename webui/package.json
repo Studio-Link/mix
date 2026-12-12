@@ -8,7 +8,7 @@
     "build": "vue-tsc && vite build",
     "build-only": "vite build",
     "preview": "vite preview",
-    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --ignore-path .gitignore"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@headlessui/vue": "^1.7.4",
@@ -16,28 +16,29 @@
     "@tailwindcss/forms": "^0.5.3",
     "@tailwindcss/vite": "^4.0.8",
     "@vue/typescript-plugin": "^3.2.5",
-    "@vueuse/components": "^14.2.1",
-    "@vueuse/core": "^14.2.1",
-    "cropperjs": "2.1.0",
-    "markdown-it": "^14.0.0",
+    "@vueuse/components": "^15.1.0",
+    "@vueuse/core": "^15.1.0",
+    "cropperjs": "2.3.1",
+    "markdown-it": "^15.0.3",
     "vue": "^3.2.41",
     "vue-router": "^5.0.3",
     "vue3-avataaars": "^1.0.12",
     "webrtc-adapter": "^9.0.1"
   },
   "devDependencies": {
-    "@rushstack/eslint-patch": "^1.1.4",
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/typography": "^0.5.10",
-    "@types/markdown-it": "^14.1.1",
-    "@types/node": "^24.10.1",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "^6.0.2",
     "@vue/eslint-config-prettier": "^10.1.0",
-    "@vue/eslint-config-typescript": "^14.1.4",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "@vue/tsconfig": "^0.9.1",
+    "eslint": "^10.17.0",
     "eslint-plugin-vue": "^10.8.0",
+    "globals": "^17.15.0",
     "tailwindcss": "^4.0.8",
-    "typescript": "~5.9.3",
+    "typescript": "~6.0.3",
     "vite": "^8.2.1",
-    "vue-tsc": "^3.1.5",
-    "@vue/tsconfig": "^0.8.1"
+    "vue-tsc": "^3.1.5"
   }
 }

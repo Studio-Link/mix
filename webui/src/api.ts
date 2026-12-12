@@ -200,7 +200,7 @@ export default {
     },
 
     async social(url: string) {
-        let resp = await api_fetch('POST', '/social', url, false)
+        const resp = await api_fetch('POST', '/social', url, false)
         if (!resp?.ok)
             return
         return JSON.parse(await resp?.text()!)

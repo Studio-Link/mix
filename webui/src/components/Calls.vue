@@ -35,7 +35,8 @@
             </div>
         </Dialog>
     </div>
-    <div v-if="State.user.value.host" v-for="user in State.calls.value" as="template">
+    <template v-if="State.user.value.host">
+    <div v-for="user in State.calls.value" :key="user.id" as="template">
         <Dialog class="relative z-20" :open=true>
             <div class="fixed inset-0 bg-gray-500/75 transition-opacity" />
 
@@ -74,6 +75,7 @@
             </div>
         </Dialog>
     </div>
+    </template>
 </template>
 
 <script setup lang="ts">

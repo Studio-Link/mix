@@ -30,7 +30,7 @@ function draw() {
 }
 
 function drawLoop() {
-    let wait = 500
+    const wait = 500
     if (drawCount++ >= DRAW_MAX) {
         drawLoopIsRunning = false
         return

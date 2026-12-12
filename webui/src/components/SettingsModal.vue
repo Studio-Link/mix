@@ -188,7 +188,6 @@ import { Cog6ToothIcon, MicrophoneIcon } from '@heroicons/vue/24/outline'
 import { State } from '../ws/state'
 import { Webrtc, WebrtcState, has_display_media, pc_screen_request } from '../webrtc'
 import { computed, nextTick, ref, watch } from 'vue'
-import api from '../api'
 import { Error } from '../error'
 
 const open = State.settings_active
@@ -263,11 +262,5 @@ watch(video_echo, async () => {
 function join() {
   open.value = false
   Webrtc.join()
-}
-
-function join_listen() {
-  open.value = false
-  Webrtc.state.value = WebrtcState.Listening
-  api.listener(api.user_id())
 }
 </script>

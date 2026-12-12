@@ -1,7 +1,7 @@
 <template>
   <div class="flex">
     <div v-show="Webrtc.state.value >= WebrtcState.Listening" class="w-1/3 mr-2 hidden">
-      <div v-for="item in sources" class="my-1">
+      <div v-for="item in sources" :key="item.rtc?.id" class="my-1">
         <video :id="'source' + item.rtc?.id" playsinline autoplay muted preload="none"></video>
         <div>
             {{ item.dev }} ({{item.rtc?.id}})
@@ -67,8 +67,8 @@
         ></video>
       </div>
 
+      <template v-if="overlay">
       <div
-        v-if="overlay"
         v-for="(item, index) in vspeakers"
         :class="{ 'border-2': item.talk }"
         class="absolute z-20 border-green-500 border-0 group"
@@ -239,6 +239,7 @@ Audio RTT: {{ item.stats.artt }} ms
           </button>
         </div>
       </div>
+      </template>
 
       <div class="relative mx-auto" :class="[isFullscreen ? 'h-full' : 'w-full max-w-(--breakpoint-xl)']">
         <video
@@ -278,27 +279,12 @@ const selfview = ref(true)
 const vspeakers = State.vspeakers
 const sources = State.sources
 const room = State.room
-let resizeTimer = <NodeJS.Timeout | undefined>undefined
+let resizeTimer = <ReturnType<typeof setTimeout> | undefined>undefined
 
 watch(Webrtc.videostream, () => {
   const self: HTMLVideoElement | null = document.querySelector('video#selfview')
   if (self) self.srcObject = Webrtc.videostream.value
 })
-
-async function requestPiP() {
-  try {
-    await video.value?.requestPictureInPicture()
-    if (navigator.userAgent.indexOf('Safari') > -1) {
-      //Avoid safari setting PiP, since hiding the video stops it, only reduce size.
-      video.value && (video.value.width = 256)
-    } else {
-      PiP.value = true
-    }
-    nav.value = false
-  } catch {
-    console.log('PictureInPicture error')
-  }
-}
 
 function requestFullscreen(element: any) {
   if (isFullscreen.value) {
@@ -359,10 +345,8 @@ function calc_rows() {
   const n = vspeakers.value.length
   if (n <= 3) return 1 
 
-  let rows = 0
-  for (rows = 2; ; rows++) {
-    if (n <= rows * rows) break
-  }
+  let rows = 2
+  while (n > rows * rows) rows++
 
   return rows
 }
@@ -371,10 +355,8 @@ function calc_cols() {
   const n = vspeakers.value.length
   if (n <= 3) return n 
 
-  let cols = 0
-  for (cols = 2; ; cols++) {
-    if (n <= cols * cols) break
-  }
+  let cols = 2
+  while (n > cols * cols) cols++
 
   return cols
 }
@@ -421,8 +403,5 @@ function solo_source(dev: string) {
 
 function enable_stats() {
   stats.value = !stats.value
-  if (stats.value) {
-  } else {
-  }
 }
 </script>

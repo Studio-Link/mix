@@ -829,7 +829,7 @@ export const Webrtc = {
     },
 
     async video_mute(mute: boolean, local?: boolean) {
-        var stream = videostream
+        let stream = videostream
 
         if (this.video_select.value === 'Disabled')
             mute = true

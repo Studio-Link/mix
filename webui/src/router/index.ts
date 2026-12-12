@@ -38,7 +38,7 @@ interface Session {
 
 router.beforeEach(async (to) => {
   // deprecated session fallback
-  let sess: Session = JSON.parse(window.localStorage.getItem('sess')!)
+  const sess: Session = JSON.parse(window.localStorage.getItem('sess')!)
   if (sess) {
     console.log("session fallback");
     await api.session(sess.id)

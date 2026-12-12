@@ -271,7 +271,7 @@ export const State: State = {
 
             if (data.type === 'rec') {
                 let time = parseInt(data.t)
-                let speaker_id = parseInt(data.s)
+                const speaker_id = parseInt(data.s)
                 if (time) {
                     this.record.value = true
                     const h = Math.floor(time / (60 * 60))
@@ -298,7 +298,7 @@ export const State: State = {
             }
 
             if (data.type === 'stats') {
-                let speaker_id = parseInt(data.id)
+                const speaker_id = parseInt(data.id)
                 for (const key in this.vspeakers.value) {
                     if (this.vspeakers.value[key].speaker_id != speaker_id)
                         continue;
@@ -325,7 +325,7 @@ export const State: State = {
 
             if (data.type === 'source_close') {
 
-                for (var i = 0; i < this.sources.value.length; i++) {
+                for (let i = 0; i < this.sources.value.length; i++) {
                     if (data.id !== this.sources.value[i].rtc?.id) {
                         continue
                     }

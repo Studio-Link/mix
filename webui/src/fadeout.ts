@@ -1,4 +1,4 @@
-let timeoutId: NodeJS.Timeout;
+let timeoutId: ReturnType<typeof setTimeout>;
 
 function startTimer(): void {
     timeoutId = setTimeout(fadeOut, 4000);
